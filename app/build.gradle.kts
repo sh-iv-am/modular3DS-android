@@ -37,4 +37,12 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    
+    // modular 3DS library
+    implementation(project(":modular-3ds-api"))
+    // implementation(project(":modular-3ds-mock"))
+    implementation(project(":modular-3ds-netcetera"))
+    
+    // UI dependencies for demo
+    implementation(libs.androidx.appcompat)
 }

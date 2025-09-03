@@ -16,9 +16,13 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven { url = uri("https://maven.juspay.in/hyper-sdk/") }
     }
 }
 
 rootProject.name = "demo-app"
 include(":app")
-include(":modular-3ds")
+include(":modular-3ds-api")
+include(":modular-3ds-mock")
+include(":modular-3ds-netcetera")
+include(":modular-3ds-trident")
