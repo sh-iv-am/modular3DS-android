@@ -1,14 +1,17 @@
 package io.hyperswitch.modular_3ds.netcetera
 
 import androidx.annotation.Keep
+import io.hyperswitch.modular_3ds.callbacks.AuthParametersCallback
 import io.hyperswitch.modular_3ds.callbacks.AuthenticationCallback
 import io.hyperswitch.modular_3ds.callbacks.ChallengeCallback
 import io.hyperswitch.modular_3ds.callbacks.InitializationCallback
+import io.hyperswitch.modular_3ds.callbacks.TransactionCallback
 import io.hyperswitch.modular_3ds.models.AuthenticationRequest
 import io.hyperswitch.modular_3ds.models.AuthenticationResponse
 import io.hyperswitch.modular_3ds.models.AuthenticationStatus
 import io.hyperswitch.modular_3ds.models.ChallengeParameters
 import io.hyperswitch.modular_3ds.models.ThreeDSConfiguration
+import io.hyperswitch.modular_3ds.models.TransactionRequest
 import io.hyperswitch.modular_3ds.provider.ThreeDSProvider
 
 /**
@@ -23,25 +26,6 @@ class NetceteraThreeDSProvider : ThreeDSProvider {
     
     override fun initialize(configuration: ThreeDSConfiguration, callback: InitializationCallback) {
         try {
-            // TODO: Initialize Netcetera SDK with proper configuration
-            // This will need to be implemented based on Netcetera SDK documentation
-            // Example structure:
-            // val netceteraConfig = NetceteraConfig.Builder()
-            //     .setEnvironment(if (configuration.isProduction) Environment.PRODUCTION else Environment.SANDBOX)
-            //     .setApiKey(configuration.apiKey)
-            //     .build()
-            // 
-            // NetceteraSDK.initialize(context, netceteraConfig) { success ->
-            //     if (success) {
-            //         this.configuration = configuration
-            //         this.isInitialized = true
-            //         callback.onSuccess()
-            //     } else {
-            //         callback.onError(Exception("Failed to initialize Netcetera SDK"))
-            //     }
-            // }
-            
-            // Placeholder implementation
             this.configuration = configuration
             this.isInitialized = true
             callback.onInitializationSuccess()
@@ -60,7 +44,7 @@ class NetceteraThreeDSProvider : ThreeDSProvider {
     
     override fun isInitialized(): Boolean = isInitialized
     
-    override fun getSDKVersion(): String = "2.5.2.0"
+    override fun getSDKVersion(): String = "Netcetera-SDK"
     
     override fun getProviderName(): String = "Netcetera"
     
@@ -128,7 +112,7 @@ class NetceteraThreeDSProvider : ThreeDSProvider {
                 dsTransactionId = "placeholder_ds_trans_id",
                 acsTransactionId = "placeholder_acs_trans_id",
                 threeDSServerTransactionId = "placeholder_3ds_server_trans_id",
-                messageVersion = "2.2.0",
+                messageVersion = "2.1.0",
                 challengeRequired = false,
                 liabilityShift = true,
                 statusReason = null
@@ -147,7 +131,94 @@ class NetceteraThreeDSProvider : ThreeDSProvider {
         }
     }
     
-    override fun handleChallenge(parameters: ChallengeParameters, callback: ChallengeCallback) {
+    override fun createTransaction(request: TransactionRequest, callback: TransactionCallback) {
+        if (!isInitialized) {
+            callback.onTransactionFailure(
+                io.hyperswitch.modular_3ds.models.ThreeDSError(
+                    code = "TRANS_001",
+                    message = "Provider not initialized. Call initialize() first.",
+                    details = null,
+                    errorType = io.hyperswitch.modular_3ds.models.ErrorType.PROVIDER_ERROR
+                )
+            )
+            return
+        }
+        
+        try {
+            // TODO: Implement actual Netcetera transaction creation
+            // This will need to be implemented based on Netcetera SDK documentation
+            
+            // Placeholder implementation
+            val response = io.hyperswitch.modular_3ds.models.TransactionResponse(
+                transactionId = "netcetera_txn_${System.currentTimeMillis()}",
+                sdkTransactionId = "netcetera_sdk_txn_${System.currentTimeMillis()}",
+                serverTransactionId = "netcetera_server_txn_${System.currentTimeMillis()}",
+                acsTransactionId = "netcetera_acs_txn_${System.currentTimeMillis()}",
+                dsTransactionId = "netcetera_ds_txn_${System.currentTimeMillis()}",
+                messageVersion = "2.1.0",
+                deviceData = "netcetera_device_data_${System.currentTimeMillis()}",
+                sdkAppId = "netcetera_app_id",
+                sdkEncryptionData = "netcetera_encryption_data",
+                sdkEphemeralPublicKey = "netcetera_ephemeral_key",
+                sdkReferenceNumber = "netcetera_ref_${System.currentTimeMillis()}"
+            )
+            callback.onTransactionSuccess(response)
+            
+        } catch (e: Exception) {
+            callback.onTransactionFailure(
+                io.hyperswitch.modular_3ds.models.ThreeDSError(
+                    code = "TRANS_002",
+                    message = "Transaction creation failed",
+                    details = e.message,
+                    errorType = io.hyperswitch.modular_3ds.models.ErrorType.PROVIDER_ERROR
+                )
+            )
+        }
+    }
+    
+    override fun getAuthenticationRequestParameters(transactionId: String, callback: AuthParametersCallback) {
+        if (!isInitialized) {
+            callback.onAuthParametersFailure(
+                io.hyperswitch.modular_3ds.models.ThreeDSError(
+                    code = "PARAMS_001",
+                    message = "Provider not initialized. Call initialize() first.",
+                    details = null,
+                    errorType = io.hyperswitch.modular_3ds.models.ErrorType.PROVIDER_ERROR
+                )
+            )
+            return
+        }
+        
+        try {
+            // TODO: Implement actual Netcetera authentication parameters retrieval
+            // This will need to be implemented based on Netcetera SDK documentation
+            
+            // Placeholder implementation
+            val parameters = io.hyperswitch.modular_3ds.models.AuthenticationParameters(
+                deviceData = "netcetera_device_data_${System.currentTimeMillis()}",
+                sdkTransactionId = transactionId,
+                sdkAppId = "netcetera_app_id",
+                sdkEncryptionData = "netcetera_encryption_data",
+                sdkEphemeralPublicKey = "netcetera_ephemeral_key",
+                sdkReferenceNumber = "netcetera_ref_${System.currentTimeMillis()}",
+                messageVersion = "2.1.0",
+                threeDSCompInd = "Y"
+            )
+            callback.onAuthParametersSuccess(parameters)
+            
+        } catch (e: Exception) {
+            callback.onAuthParametersFailure(
+                io.hyperswitch.modular_3ds.models.ThreeDSError(
+                    code = "PARAMS_002",
+                    message = "Failed to get authentication parameters",
+                    details = e.message,
+                    errorType = io.hyperswitch.modular_3ds.models.ErrorType.PROVIDER_ERROR
+                )
+            )
+        }
+    }
+    
+    override fun doChallenge(parameters: ChallengeParameters, callback: ChallengeCallback) {
         if (!isInitialized) {
             callback.onChallengeFailure(
                 io.hyperswitch.modular_3ds.models.ThreeDSError(
@@ -164,11 +235,11 @@ class NetceteraThreeDSProvider : ThreeDSProvider {
             // TODO: Implement actual Netcetera challenge flow
             // This will need to be implemented based on Netcetera SDK documentation
             
-            // Placeholder implementation - need to create ChallengeResult
+            // Placeholder implementation
             val challengeResult = io.hyperswitch.modular_3ds.models.ChallengeResult(
-                transactionId = "challenge_${System.currentTimeMillis()}",
+                transactionId = parameters.threeDSServerTransactionId,
                 status = io.hyperswitch.modular_3ds.models.AuthenticationStatus.Y,
-                authenticationValue = "placeholder_auth_value",
+                authenticationValue = "netcetera_challenge_result_${System.currentTimeMillis()}",
                 eci = "05"
             )
             callback.onChallengeSuccess(challengeResult)
@@ -183,6 +254,10 @@ class NetceteraThreeDSProvider : ThreeDSProvider {
                 )
             )
         }
+    }
+    
+    override fun handleChallenge(parameters: ChallengeParameters, callback: ChallengeCallback) {
+        doChallenge(parameters, callback)
     }
     
     override fun cleanup() {

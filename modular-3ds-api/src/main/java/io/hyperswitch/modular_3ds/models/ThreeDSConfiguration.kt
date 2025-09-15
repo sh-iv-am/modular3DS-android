@@ -57,9 +57,6 @@ data class ThreeDSConfiguration private constructor(
         
         @Keep
         fun build(): ThreeDSConfiguration {
-            require(directoryServerId.isNotEmpty()) {
-                "Directory Server ID is required"
-            }
             require(timeout > 0) {
                 "Timeout must be positive"
             }

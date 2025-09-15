@@ -11,8 +11,10 @@ data class ChallengeParameters(
     @Keep val acsTransactionId: String,
     @Keep val acsReferenceNumber: String,
     @Keep val acsSignedContent: String,
-    @Keep val challengeWindowSize: ChallengeWindowSize,
-    @Keep val timeout: Long = 30000L
+    @Keep val challengeWindowSize: ChallengeWindowSize = ChallengeWindowSize.FULL_SCREEN,
+    @Keep val timeout: Long = 30000L,
+    @Keep val threeDSRequestorAppURL: String? = null,
+    @Keep val transStatus: String
 )
 
 /**

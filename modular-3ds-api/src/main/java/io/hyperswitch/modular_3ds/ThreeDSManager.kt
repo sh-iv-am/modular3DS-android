@@ -2,9 +2,11 @@ package io.hyperswitch.modular_3ds
 
 import android.content.Context
 import androidx.annotation.Keep
+import io.hyperswitch.modular_3ds.callbacks.AuthParametersCallback
 import io.hyperswitch.modular_3ds.callbacks.AuthenticationCallback
 import io.hyperswitch.modular_3ds.callbacks.ChallengeCallback
 import io.hyperswitch.modular_3ds.callbacks.InitializationCallback
+import io.hyperswitch.modular_3ds.callbacks.TransactionCallback
 import io.hyperswitch.modular_3ds.models.*
 import io.hyperswitch.modular_3ds.provider.ProviderFactory
 import io.hyperswitch.modular_3ds.provider.ProviderRegistry
@@ -146,10 +148,61 @@ class ThreeDSManager private constructor() {
     }
     
     /**
-     * Handle challenge flow when required.
+     * Create a 3DS transaction.
+     * This is the first step in the 3DS authentication flow.
      */
     @Keep
-    fun handleChallenge(
+    fun createTransaction(
+        request: TransactionRequest,
+        callback: TransactionCallback
+    ) {
+        val provider = currentProvider
+        if (provider == null || !isInitialized) {
+            callback.onTransactionFailure(
+                ThreeDSError(
+                    code = "NOT_INITIALIZED",
+                    message = "ThreeDSManager is not initialized",
+                    details = "Call initialize() first",
+                    errorType = ErrorType.CONFIGURATION_ERROR
+                )
+            )
+            return
+        }
+        
+        provider.createTransaction(request, callback)
+    }
+    
+    /**
+     * Get authentication request parameters for the transaction.
+     * These parameters are sent to the 3DS Server for authentication.
+     */
+    @Keep
+    fun getAuthenticationRequestParameters(
+        transactionId: String,
+        callback: AuthParametersCallback
+    ) {
+        val provider = currentProvider
+        if (provider == null || !isInitialized) {
+            callback.onAuthParametersFailure(
+                ThreeDSError(
+                    code = "NOT_INITIALIZED",
+                    message = "ThreeDSManager is not initialized",
+                    details = "Call initialize() first",
+                    errorType = ErrorType.CONFIGURATION_ERROR
+                )
+            )
+            return
+        }
+        
+        provider.getAuthenticationRequestParameters(transactionId, callback)
+    }
+    
+    /**
+     * Handle challenge flow when required by the issuer.
+     * This is the 4th core function in the 3DS flow.
+     */
+    @Keep
+    fun doChallenge(
         parameters: ChallengeParameters,
         callback: ChallengeCallback
     ) {
@@ -166,7 +219,20 @@ class ThreeDSManager private constructor() {
             return
         }
         
-        provider.handleChallenge(parameters, callback)
+        provider.doChallenge(parameters, callback)
+    }
+    
+    /**
+     * Handle challenge flow when required.
+     * @deprecated Use doChallenge instead for consistency with 4 core functions pattern.
+     */
+    @Keep
+    @Deprecated("Use doChallenge instead", ReplaceWith("doChallenge(parameters, callback)"))
+    fun handleChallenge(
+        parameters: ChallengeParameters,
+        callback: ChallengeCallback
+    ) {
+        doChallenge(parameters, callback)
     }
     
     /**
@@ -175,6 +241,15 @@ class ThreeDSManager private constructor() {
     @Keep
     fun getCurrentProvider(): String? {
         return currentProvider?.getProviderName()
+    }
+    
+    /**
+     * Get the currently active provider instance.
+     * This is used internally by the unified API for provider-specific operations.
+     */
+    @Keep
+    fun getCurrentProviderInstance(): ThreeDSProvider? {
+        return currentProvider
     }
     
     /**
