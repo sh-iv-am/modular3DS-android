@@ -1,9 +1,11 @@
 package io.hyperswitch.modular_3ds.mock
 
 import androidx.annotation.Keep
+import io.hyperswitch.modular_3ds.callbacks.AuthParametersCallback
 import io.hyperswitch.modular_3ds.callbacks.AuthenticationCallback
 import io.hyperswitch.modular_3ds.callbacks.ChallengeCallback
 import io.hyperswitch.modular_3ds.callbacks.InitializationCallback
+import io.hyperswitch.modular_3ds.callbacks.TransactionCallback
 import io.hyperswitch.modular_3ds.models.*
 import io.hyperswitch.modular_3ds.provider.ThreeDSProvider
 import kotlinx.coroutines.*
@@ -24,13 +26,8 @@ class MockThreeDSProvider : ThreeDSProvider {
         callback: InitializationCallback
     ) {
         this.configuration = configuration
-        
-        // Simulate initialization delay
-        scope.launch {
-            delay(500)
-            isInitialized = true
-            callback.onInitializationSuccess()
-        }
+        isInitialized = true
+        callback.onInitializationSuccess()
     }
     
     override fun isInitialized(): Boolean = isInitialized
@@ -55,11 +52,7 @@ class MockThreeDSProvider : ThreeDSProvider {
             return
         }
         
-        scope.launch {
-            // Simulate network delay
-            delay(1000)
-            
-            // Simulate different scenarios based on card number
+        // Simulate different scenarios based on card number
             when {
                 request.cardNumber.endsWith("0000") -> {
                     // Simulate frictionless success

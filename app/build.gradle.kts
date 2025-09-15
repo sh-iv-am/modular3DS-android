@@ -41,8 +41,12 @@ dependencies {
     // modular 3DS library
     implementation(project(":modular-3ds-api"))
     // implementation(project(":modular-3ds-mock"))
-    implementation(project(":modular-3ds-netcetera"))
+    implementation(project(":modular-3ds-trident"))
     
     // UI dependencies for demo
     implementation(libs.androidx.appcompat)
+    
+    // HTTP client for API calls
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 }

@@ -9,29 +9,29 @@ import io.hyperswitch.modular_3ds.models.ThreeDSError
  */
 @Keep
 interface ChallengeCallback {
-    
+
     /**
      * Called when the challenge flow is completed successfully.
-     * 
+     *
      * @param result The challenge result containing authentication outcome
      */
     @Keep
     fun onChallengeSuccess(result: ChallengeResult)
-    
+
     /**
      * Called when the challenge flow fails.
-     * 
+     *
      * @param error Details about the challenge failure
      */
     @Keep
     fun onChallengeFailure(error: ThreeDSError)
-    
+
     /**
      * Called when the challenge flow is cancelled by the user.
      */
     @Keep
     fun onChallengeCancelled()
-    
+
     /**
      * Called when the challenge UI times out.
      */

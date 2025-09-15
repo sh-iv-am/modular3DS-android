@@ -1,12 +1,15 @@
 package io.hyperswitch.modular_3ds.provider
 
 import androidx.annotation.Keep
+import io.hyperswitch.modular_3ds.callbacks.AuthParametersCallback
 import io.hyperswitch.modular_3ds.callbacks.AuthenticationCallback
 import io.hyperswitch.modular_3ds.callbacks.ChallengeCallback
 import io.hyperswitch.modular_3ds.callbacks.InitializationCallback
+import io.hyperswitch.modular_3ds.callbacks.TransactionCallback
 import io.hyperswitch.modular_3ds.models.AuthenticationRequest
 import io.hyperswitch.modular_3ds.models.ChallengeParameters
 import io.hyperswitch.modular_3ds.models.ThreeDSConfiguration
+import io.hyperswitch.modular_3ds.models.TransactionRequest
 
 /**
  * Core interface that all 3DS providers must implement.
@@ -55,11 +58,32 @@ interface ThreeDSProvider {
     )
     
     /**
-     * Handle challenge flow when required by the issuer.
-     * This presents the challenge UI to the user.
+     * Create a 3DS transaction.
+     * This is the first step in the 3DS authentication flow.
      */
     @Keep
-    fun handleChallenge(
+    fun createTransaction(
+        request: TransactionRequest,
+        callback: TransactionCallback
+    )
+    
+    /**
+     * Get authentication request parameters for the transaction.
+     * These parameters are sent to the 3DS Server for authentication.
+     */
+    @Keep
+    fun getAuthenticationRequestParameters(
+        transactionId: String,
+        callback: AuthParametersCallback
+    )
+    
+    /**
+     * Handle challenge flow when required by the issuer.
+     * This presents the challenge UI to the user.
+     * Renamed from handleChallenge to match the 4 core functions pattern.
+     */
+    @Keep
+    fun doChallenge(
         parameters: ChallengeParameters,
         callback: ChallengeCallback
     )
